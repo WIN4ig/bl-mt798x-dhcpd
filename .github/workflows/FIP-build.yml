@@ -436,6 +436,8 @@ jobs:
             config_apply "CONFIG_FIXED_MTDPARTS" "y"
             ;;
         esac
+        config_apply "CONFIG_TELNETD" "n"
+        config_apply "CONFIG_UBIMNG" "y"
         config_apply "CONFIG_SIMG" "$([ "$CONFIG_SIMG" = "true" ] && echo y || echo n)"
         config_apply "CONFIG_COMPRESS_FIP" "$([ "$CONFIG_COMPRESS_FIP" = "true" ] && echo y || echo n)"
         config_apply "CONFIG_SILENT" "y"
