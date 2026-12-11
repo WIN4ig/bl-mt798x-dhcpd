@@ -206,14 +206,10 @@ int board_late_init(void)
 	 * bootcmd once the limit is exceeded.  Provide a sane default that
 	 * brings up the web failsafe, so a device that cannot boot its
 	 * system stays reachable even with a wiped or stale environment.
-	 *
-	 * An explicitly configured altbootcmd (non-empty) is always kept;
-	 * only a missing or empty one is replaced.  RAM only: re-applied on
-	 * every boot, nothing is written to flash.
+	 * Kept in RAM only: it is re-applied on every boot and does not
+	 * need to be persisted.
 	 */
-	const char *alt = env_get("altbootcmd");
-
-	if (!alt || !*alt)
+	if (!env_get("altbootcmd"))
 		env_set("altbootcmd", "httpd");
 #endif
 
