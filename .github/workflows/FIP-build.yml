@@ -660,6 +660,13 @@ jobs:
       if: (!cancelled())
       run: df -hT
 
+    - name: Dump effective U-Boot config
+      run: |
+        cd bl-mt798x-dhcpd
+        echo "=== effective U-Boot .config (key options) ==="
+        grep -E "MTK_FIXED_MTD_MTDPARTS|MTK_BOOTMENU_MTD_COMMON|MTK_UBI_SUPPORT|ENABLE_NAND_NMBM|MTK_WEB_FAILSAFE|MTDPARTS_DEFAULT|MTDIDS_DEFAULT" uboot-mtk-20250711/.config || true
+        echo "============================================="
+
     - name: Organize files and rename
       id: organize
       if: env.UPLOAD_FIRMWARE == 'true' && !cancelled()
