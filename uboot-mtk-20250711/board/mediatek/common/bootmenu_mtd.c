@@ -203,18 +203,28 @@ int board_late_init(void)
 #if defined(CONFIG_BOOTCOUNT_LIMIT)
 	/*
 	 * With a boot counter enabled, U-Boot runs altbootcmd instead of
-	 * bootcmd once the limit is exceeded.  Provide a sane default that
-	 * brings up the web failsafe, so a device that cannot boot its
-	 * system stays reachable even with a wiped or stale environment.
+	 * bootcmd once the limit is exceeded.  Provide sane defaults so a
+	 * device that cannot boot its system always falls back to the web
+	 * failsafe, even with a wiped or stale environment:
 	 *
-	 * An explicitly configured altbootcmd (non-empty) is always kept;
-	 * only a missing or empty one is replaced.  RAM only: re-applied on
-	 * every boot, nothing is written to flash.
+	 *  - altbootcmd        : what to run when the limit is exceeded
+	 *  - bootlimit         : read from env, 0 disables the check
+	 *  - upgrade_available : bootcount_env only counts when non-zero
+	 *
+	 * Explicitly configured (non-empty / non-zero) values are kept.
+	 * RAM only: re-applied on every boot, nothing is written here;
+	 * bootcount_store() persists the environment once it counts.
 	 */
 	const char *alt = env_get("altbootcmd");
 
 	if (!alt || !*alt)
 		env_set("altbootcmd", "httpd");
+
+	if (!env_get_ulong("bootlimit", 10, 0))
+		env_set_ulong("bootlimit", CONFIG_BOOTCOUNT_BOOTLIMIT);
+
+	if (!env_get_ulong("upgrade_available", 10, 0))
+		env_set_ulong("upgrade_available", 1);
 #endif
 
 	return 0;
