@@ -6,6 +6,7 @@
  */
 
 #include <hang.h>
+#include <env.h>
 #include "bootmenu_common.h"
 #include "autoboot_helper.h"
 #include "mtd_helper.h"
@@ -199,5 +200,18 @@ void default_boot_set_defaults(void *fdt)
 
 int board_late_init(void)
 {
+#if defined(CONFIG_BOOTCOUNT_LIMIT)
+	/*
+	 * With a boot counter enabled, U-Boot runs altbootcmd instead of
+	 * bootcmd once the limit is exceeded.  Provide a sane default that
+	 * brings up the web failsafe, so a device that cannot boot its
+	 * system stays reachable even with a wiped or stale environment.
+	 * Kept in RAM only: it is re-applied on every boot and does not
+	 * need to be persisted.
+	 */
+	if (!env_get("altbootcmd"))
+		env_set("altbootcmd", "httpd");
+#endif
+
 	return 0;
 }
