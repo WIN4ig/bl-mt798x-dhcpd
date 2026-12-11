@@ -478,6 +478,20 @@ void result_handler(enum httpd_uri_handler_status status,
 		upload_data_id = rand();
 
 		if (!st->ret) {
+#if defined(CONFIG_BOOTCOUNT_LIMIT)
+			/*
+			 * A successful firmware/FIP/BL2 write from failsafe
+			 * means the device has been repaired.  Clear the boot
+			 * counter so the next boot gets a full set of attempts
+			 * instead of immediately falling back into failsafe
+			 * because of the stale counter.
+			 */
+			if (fw_type != FW_TYPE_INITRD) {
+				env_set_ulong("bootcount", 0);
+				env_set_ulong("upgrade_available", 1);
+				env_save();
+			}
+#endif
 			failsafe_error_reset();
 			failsafe_log(FAILSAFE_LOG_SUCCESS, "upgrade",
 				     "operation.completed",
