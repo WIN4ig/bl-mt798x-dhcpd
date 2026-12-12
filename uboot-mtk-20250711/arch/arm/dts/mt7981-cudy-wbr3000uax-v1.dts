@@ -1,11 +1,11 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 /*
- * Cudy WBR3000UAX v1 - U-Boot device tree (NMBM + multi-layout + web failsafe)
+ * Cudy WBR3000UAX v1 (MT7981) - U-Boot device tree, raw SPI-NAND (no NMBM)
  *
- * Структура восстановлена по device tree, извлечённому из рабочего FIP:
- *   fip/wps/mt7981_cudy_wbr3000uax-fip-fixed-parts-multi-layout.bin
- * проверены: узел config (bootcmd/blink_led/system_led), mtd-layout
- * (default 64m / 120m), gpio-keys, gpio-leds, bl2_verify.
+ * The flash layout is not described here: it comes from
+ * CONFIG_MTDPARTS_DEFAULT in configs-fit/mt7981_cudy_wbr3000uax-v1_defconfig
+ * (bl2, u-boot-env, Factory, bdinfo, fip, ubi).
+ * GPIO keys/LEDs are taken from a working bootloader's device tree.
  */
 
 /dts-v1/;
@@ -123,7 +123,7 @@
 		compatible = "spi-nand";
 		reg = <0>;
 		spi-max-frequency = <52000000>;
-		/* разметка задаётся узлом mtd-layout; узла partitions здесь нет */
+		/* partitions come from CONFIG_MTDPARTS_DEFAULT; no partitions node here */
 	};
 };
 
